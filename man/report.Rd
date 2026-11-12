@@ -22,8 +22,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 
@@ -37,8 +35,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 
@@ -52,8 +48,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 }
@@ -81,12 +75,6 @@ permissions in the report overview's diagram.}
 
 \item{diag_title}{String with title for the 'root' of the diagram (default:
 'DataSHIELD server').}
-
-\item{diag_width}{Numeric value with width (in inches) for the report
-overview's diagram (default: \code{NULL}, estimated based on number of nodes).}
-
-\item{diag_height}{Numeric value with height (in inches) for the report
-overview's diagram (default: \code{NULL}, estimated based on number of nodes).}
 
 \item{max_line_length}{Integer with the maximum number of characters per line
 in the RO-Crate to be printed in the report.}

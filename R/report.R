@@ -27,12 +27,11 @@ report.character <- function(
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 ) {
-  # attempt loading the RO-Crate
-  rocrate <- rocrateR::load_rocrate(x)
+  # attempt loading the RO-Crate and set the Crate context
+  rocrate <- rocrateR::load_rocrate(x) |>
+    set_crate_context(path = dirname(x))
 
   # call the next generic method
   rocrate |>
@@ -44,8 +43,6 @@ report.character <- function(
       overwrite = overwrite,
       include_user_perm = include_user_perm,
       diag_title = diag_title,
-      diag_width = diag_width,
-      diag_height = diag_height,
       max_line_length = max_line_length,
       ...
     )
@@ -73,8 +70,6 @@ report.list <- function(
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 ) {
   # local bindings
@@ -93,9 +88,7 @@ report.list <- function(
     doc_format = doc_format,
     overwrite = TRUE,
     include_user_perm = include_user_perm,
-    diag_title = diag_title,
-    diag_width = diag_width,
-    diag_height = diag_height
+    diag_title = diag_title
   )
 
   # combine reports ----
@@ -152,129 +145,25 @@ report.list <- function(
     )
   }
 
-  ## overview diagram ----
-  overview_lst <- overview_data_all |>
-    dplyr::rename(name = user) |>
-    .overview_diagram(
-      include_user_perm,
-      filepath,
-      render,
-      diag_title,
-      diag_width,
-      diag_height
-    )
-
-  ## create tidy overview table ----
-  tidy_overview_tbl <- overview_data_all |>
-    dplyr::rename(name = user) |>
-    .tidy_overview(include_user_perm = include_user_perm)
-
-  ## create markdown report ----
-  ## header and overview table
-  report_contents <- c(
-    .markdown_report_header(title, overview_data_all, overview_lst$diag_path),
-    tidy_overview_tbl |>
-      dplyr::distinct() |>
-      knitr::kable() |>
-      paste0(collapse = "\n")
-  )
-
-  ## attach entities for 5 safes
-  report_contents <- .markdown_report_body(
-    report_contents = report_contents,
-    overview_tbl = overview_data_all,
+  .generate_report(
+    overview_tbl = overview_data_all |>
+      dplyr::rename(name = user),
     safe_people_tbl = safe_people_all,
     safe_project_tbl = safe_project_all,
     safe_data_tbl = safe_data_all,
     safe_user_perm_tbl = safe_data_permissions_all,
     safe_setting_tbl = safe_setting_all,
     safe_output_tbl = safe_output_all,
+    rocrates = x,
+    title = title,
+    filepath = filepath,
+    render = render,
+    doc_format = doc_format,
+    overwrite = overwrite,
+    include_user_perm = include_user_perm,
+    diag_title = diag_title,
+    max_line_length = max_line_length,
     break_by = "server"
-  )
-
-  report_contents <- c(report_contents, "\n<hr />\n")
-
-  ## append RO-Crates ----
-  for (i in seq_along(x)) {
-    # extract current RO-Crate
-    rocrate <- x[i][[1]]
-    # check if the input object has a `path` attribute
-    roc_path <- get_crate_context(rocrate, "path")
-    if (!is.null(roc_path)) {
-      # check if any of the entities with `@type = 'File'` have empty `content`
-      rocrate <- rocrate |>
-        load_content(roc_path = roc_path)
-    }
-
-    report_contents <- .markdown_report_rocrate(
-      report_contents = report_contents,
-      rocrate = rocrate,
-      section_txt = ifelse(
-        i == 1,
-        paste0("## RO-Crates\n### '", names(x)[i], "' server"),
-        paste0("### '", names(x)[i], "' server")
-      ),
-      max_line_length = max_line_length
-    )
-  }
-
-  ## write contents inside file
-  ### delete previous version
-  if (overwrite) {
-    unlink(filepath, recursive = TRUE, force = TRUE)
-  }
-  writeLines(report_contents, filepath)
-
-  ## render document
-  if (render) {
-    if (tolower(doc_format) %in% c("html", "html_document")) {
-      suppressWarnings({
-        rmarkdown::render(
-          filepath,
-          "html_document",
-          sub(".md$", ".html", filepath)
-        )
-        utils::browseURL(paste0("file://", sub(".md$", ".html", filepath)))
-      })
-    } else if (tolower(doc_format) %in% c("pdf", "pdf_document")) {
-      suppressWarnings({
-        rmarkdown::render(
-          filepath,
-          "pdf_document",
-          sub(".md$", ".pdf", filepath)
-        )
-        utils::browseURL(paste0("file://", sub(".md$", ".pdf", filepath)))
-      })
-    } else {
-      stop("The format `", doc_format, "` is not valid! Try 'html' or 'pdf'.")
-    }
-  } else {
-    return(invisible(
-      list(
-        overview_diagram = overview_lst$diag_lst,
-        overview_data = tidy_overview_tbl,
-        safe_people = safe_people_all,
-        safe_project_tbl = safe_project_all,
-        safe_data = safe_data_all,
-        safe_data_permissions = safe_data_permissions_all,
-        safe_setting = safe_setting_all,
-        safe_output = safe_output_all
-      )
-    ))
-  }
-
-  message("A report has been written to:\n ", filepath)
-
-  # return list of data frames with Safe People, Projects, Data, etc.
-  invisible(
-    list(
-      safe_people = safe_people_all,
-      safe_project_tbl = safe_project_all,
-      safe_data = safe_data_all,
-      safe_data_permissions = safe_data_permissions_all,
-      safe_setting = safe_setting_all,
-      safe_output = safe_output_all
-    )
   )
 }
 
@@ -289,10 +178,6 @@ report.list <- function(
 #'     permissions in the report overview's diagram.
 #' @param diag_title String with title for the 'root' of the diagram (default:
 #'     'DataSHIELD server').
-#' @param diag_width Numeric value with width (in inches) for the report
-#'     overview's diagram (default: `NULL`, estimated based on number of nodes).
-#' @param diag_height Numeric value with height (in inches) for the report
-#'     overview's diagram (default: `NULL`, estimated based on number of nodes).
 #' @param max_line_length Integer with the maximum number of characters per line
 #'     in the RO-Crate to be printed in the report.
 #' @rdname report
@@ -307,8 +192,6 @@ report.rocrate <- function(
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 ) {
   # local bindings ----
@@ -351,84 +234,39 @@ report.rocrate <- function(
   # pre-processing ----
   ## Safe People ----
   # attempt to extract Safe People details
-  safe_people_rocrate <- tryCatch(
-    {
-      extract_safe_people(x)
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  safe_people_rocrate <- .try_load(extract_safe_people(x))$value
 
   ## Safe Data ----
   # attempt to extract Safe Data details
-  safe_data_rocrate <- tryCatch(
-    {
-      extract_safe_data(x)
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  safe_data_rocrate <- .try_load(extract_safe_data(x))$value
 
   # attempt to extract user permission entities
-  user_perm_entity_lst <- tryCatch(
-    {
-      .get_entity(
-        x,
-        type = c("ReadAction", "WriteAction", "ControlAction")
-      )
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  user_perm_entity_lst <- .try_load(
+    x |>
+      .get_entity(type = c("ReadAction", "WriteAction", "ControlAction"))
+  )$value
 
   ## Safe Projects ----
   # extract project IDs from the Safe People RO-Crate
-  member_of <- tryCatch(
-    {
-      safe_people_rocrate |>
-        .get_entity(type = "Person") |>
-        sapply(\(x) getElement(x, "memberOf")) |>
-        unlist()
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  member_of <- .try_load(
+    safe_people_rocrate |>
+      .get_entity(type = "Person") |>
+      sapply(\(x) getElement(x, "memberOf")) |>
+      unlist()
+  )$value
 
   # attempt to extract Safe Project details
-  safe_project_rocrate <- tryCatch(
-    {
-      extract_safe_project(x, id = member_of)
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  safe_project_rocrate <- .try_load(
+    extract_safe_project(x, id = member_of)
+  )$value
 
   ## Safe Settings ----
   # attempt to extract Safe Setting details
-  safe_setting_rocrate <- tryCatch(
-    {
-      extract_safe_setting(x)
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  safe_setting_rocrate <- .try_load(extract_safe_setting(x))$value
 
   ## Safe Outputs ----
   # attempt to extract Safe Output details
-  safe_outputs_rocrate <- tryCatch(
-    {
-      extract_safe_output(x)
-    },
-    error = function(e) {
-      NULL
-    }
-  )
+  safe_outputs_rocrate <- .try_load(extract_safe_output(x))$value
 
   # verify contents of RO-Crate ----
   has_project_ents <- !is.null(safe_project_rocrate)
@@ -513,22 +351,83 @@ report.rocrate <- function(
       )
   }
 
-  # overview diagram ----
+  .generate_report(
+    overview_tbl = overview_tbl,
+    safe_people_tbl = safe_people_tbl,
+    safe_project_tbl = safe_project_tbl,
+    safe_data_tbl = safe_data_tbl,
+    safe_user_perm_tbl = user_perm_tbl,
+    safe_setting_tbl = flatten_safe_setting(safe_setting_rocrate),
+    safe_output_tbl = safe_output_tbl,
+    rocrates = list(x),
+    title = title,
+    filepath = filepath,
+    render = render,
+    doc_format = doc_format,
+    overwrite = overwrite,
+    include_user_perm = include_user_perm,
+    diag_title = diag_title,
+    max_line_length = max_line_length,
+    break_by = NULL,
+    safe_output_tbl_v2 = safe_output_tbl_v2
+  )
+}
+
+.extract_srvr_comp <- function(x, component) {
+  tryCatch(
+    {
+      x |>
+        # extract each component per server
+        purrr::map(component) |>
+        # filter out NULL elements
+        purrr::keep(\(x) !is.null(x)) |>
+        # attach the server name as a new column
+        purrr::imap(~ dplyr::mutate(.x, server = .y)) |>
+        # combine rows
+        dplyr::bind_rows()
+    },
+    error = function(e) {
+      NULL
+    }
+  )
+}
+
+#' Helper to generate report
+#' @noRd
+.generate_report <- function(
+  overview_tbl,
+  safe_people_tbl,
+  safe_project_tbl,
+  safe_data_tbl,
+  safe_user_perm_tbl,
+  safe_setting_tbl,
+  safe_output_tbl,
+  rocrates,
+  title = "DataSHIELD Report",
+  filepath = tempfile(fileext = ".md"),
+  render = TRUE,
+  doc_format = "html",
+  overwrite = FALSE,
+  include_user_perm = TRUE,
+  diag_title = "DataSHIELD server",
+  max_line_length = 200,
+  break_by = NULL,
+  safe_output_tbl_v2 = safe_output_tbl,
+  ...
+) {
+  # generate overview diagram
   overview_lst <- .overview_diagram(
     overview_tbl,
     include_user_perm,
     filepath,
     render,
-    diag_title,
-    diag_width,
-    diag_height
+    diag_title
   )
 
-  # create tidy overview table ----
+  # generate tidy overview
   tidy_overview_tbl <- .tidy_overview(overview_tbl, include_user_perm)
 
-  # create markdown report ----
-  ## header and overview table
+  # generate Markdown header
   report_contents <- c(
     .markdown_report_header(title, overview_tbl, overview_lst$diag_path),
     tidy_overview_tbl |>
@@ -537,36 +436,54 @@ report.rocrate <- function(
       paste0(collapse = "\n")
   )
 
+  # generate Markdown body
   ## attach entities for 5 safes
   report_contents <- .markdown_report_body(
     report_contents = report_contents,
     overview_tbl = overview_tbl,
-    safe_people_tbl = flatten_safe_people(safe_people_rocrate),
-    safe_project_tbl = flatten_safe_project(safe_project_rocrate),
-    safe_data_tbl = flatten_safe_data(safe_data_rocrate),
-    safe_user_perm_tbl = flatten_user_perm_entity(user_perm_entity_lst),
-    safe_setting_tbl = flatten_safe_setting(safe_setting_rocrate),
-    safe_output_tbl = safe_output_tbl_v2
+    safe_people_tbl = safe_people_tbl,
+    safe_project_tbl = safe_project_tbl,
+    safe_data_tbl = safe_data_tbl,
+    safe_user_perm_tbl = safe_user_perm_tbl,
+    safe_setting_tbl = safe_setting_tbl,
+    safe_output_tbl = safe_output_tbl_v2,
+    break_by = break_by
   )
 
   report_contents <- c(report_contents, "\n<hr />\n")
 
-  # append input RO-Crate ----
-  report_contents <- .markdown_report_rocrate(
-    report_contents = report_contents,
-    rocrate = x,
-    section_txt = "## RO-Crate",
-    max_line_length = max_line_length
-  )
+  # append RO-Crates
+  for (i in seq_along(rocrates)) {
+    # extract current RO-Crate
+    rocrate <- rocrates[i][[1]]
+    # check if the input object has a `path` attribute
+    roc_path <- get_crate_context(rocrate, "path")
+    if (!is.null(roc_path)) {
+      # check if any of the entities with `@type = 'File'` have empty `content`
+      rocrate <- rocrate |>
+        load_content(roc_path = roc_path)
+    }
 
-  ## write contents inside file
+    report_contents <- .markdown_report_rocrate(
+      report_contents = report_contents,
+      rocrate = rocrate,
+      section_txt = ifelse(
+        i == 1,
+        paste0("## RO-Crates\n### '", names(rocrates)[i], "' server"),
+        paste0("### '", names(rocrates)[i], "' server")
+      ),
+      max_line_length = max_line_length
+    )
+  }
+
+  # write Markdown
   ### delete previous version
   if (overwrite) {
     unlink(filepath, recursive = TRUE, force = TRUE)
   }
   writeLines(report_contents, filepath)
 
-  ## render document
+  # Render document ----
   if (render) {
     if (tolower(doc_format) %in% c("html", "html_document")) {
       suppressWarnings({
@@ -594,11 +511,11 @@ report.rocrate <- function(
       list(
         overview_diagram = overview_lst$diag_lst,
         overview_data = tidy_overview_tbl,
-        safe_people = flatten_safe_people(safe_people_rocrate),
-        safe_project = flatten_safe_project(safe_project_rocrate),
-        safe_data = flatten_safe_data(safe_data_rocrate),
-        safe_data_permissions = flatten_user_perm_entity(user_perm_entity_lst),
-        safe_setting = flatten_safe_setting(safe_setting_rocrate),
+        safe_people = safe_people_tbl,
+        safe_project = safe_project_tbl,
+        safe_data = safe_data_tbl,
+        safe_data_permissions = safe_user_perm_tbl,
+        safe_setting = safe_setting_tbl,
         safe_output = safe_output_tbl_v2
       )
     ))
@@ -609,32 +526,13 @@ report.rocrate <- function(
   # return list of data frames with Safe People, Projects, Data, etc.
   invisible(
     list(
-      safe_people = flatten_safe_people(safe_people_rocrate),
-      safe_project = flatten_safe_project(safe_project_rocrate),
-      safe_data = flatten_safe_data(safe_data_rocrate),
-      safe_data_permissions = flatten_user_perm_entity(user_perm_entity_lst),
-      safe_setting = flatten_safe_setting(safe_setting_rocrate),
+      safe_people = safe_people_tbl,
+      safe_project = safe_project_tbl,
+      safe_data = safe_data_tbl,
+      safe_data_permissions = safe_user_perm_tbl,
+      safe_setting = safe_setting_tbl,
       safe_output = safe_output_tbl_v2
     )
-  )
-}
-
-.extract_srvr_comp <- function(x, component) {
-  tryCatch(
-    {
-      x |>
-        # extract each component per server
-        purrr::map(component) |>
-        # filter out NULL elements
-        purrr::keep(\(x) !is.null(x)) |>
-        # attach the server name as a new column
-        purrr::imap(~ dplyr::mutate(.x, server = .y)) |>
-        # combine rows
-        dplyr::bind_rows()
-    },
-    error = function(e) {
-      NULL
-    }
   )
 }
 
@@ -651,9 +549,7 @@ report.rocrate <- function(
   include_user_perm,
   filepath,
   render,
-  diag_title,
-  diag_width,
-  diag_height
+  diag_title
 ) {
   # local bindings
   fx <- permission <- NULL
