@@ -106,7 +106,7 @@ safe_project.opal <- function(
   user = NULL
 ) {
   # declare local bindings
-  type <- NULL
+  subject <- type <- NULL
 
   # validate backend
   validate_backend(x, ..., rocrate = rocrate)
