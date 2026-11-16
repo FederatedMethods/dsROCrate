@@ -126,3 +126,85 @@ project_context_assets <- function(context, type = c("tables", "resources")) {
 
   get(type, envir = context$cache, inherits = FALSE)
 }
+
+
+#' Get project members (once)
+#'
+#' Retrieves project membership from project-, table- and resource-level
+#' permissions. The result is cached and shared across safe_*() functions.
+#'
+#' @inheritParams project_context_exists
+#'
+#' @returns Tibble with columns `subject`, `type`, `permission`, `via`
+#'   and `asset`.
+#' @keywords internal
+#' @noRd
+project_context_members <- function(context) {
+  if (!exists("members", envir = context$cache, inherits = FALSE)) {
+    # retrieve assets from the shared project context
+    tables <- project_context_assets(context, "tables")
+    resources <- project_context_assets(context, "resources")
+
+    # extract asset names
+    tables <- if (is.null(tables)) NULL else tables$name
+    resources <- if (is.null(resources)) NULL else resources$name
+
+    # retrieve membership across all permission levels
+    members <- backend_project_members(
+      context$connection,
+      project = context$project,
+      tables = tables,
+      resources = resources
+    )
+
+    # cache the result, including an empty tibble
+    assign("members", members, envir = context$cache)
+  }
+
+  get("members", envir = context$cache, inherits = FALSE)
+}
+
+
+#' @inheritParams project_context_exists
+#' @param type Type of permissions, `project`, `table` or `resource`.
+#' @param asset String with asset name (if `type` != "project").
+#'
+#' @keywords internal
+#' @noRd
+project_context_permissions <- function(
+  context,
+  type = c("project", "table", "resource"),
+  asset = NULL
+) {
+  type <- match.arg(type)
+
+  key <- if (type == "project") {
+    "project_permissions"
+  } else {
+    paste0(type, "_permissions_", asset)
+  }
+
+  if (!exists(key, envir = context$cache, inherits = FALSE)) {
+    permissions <- switch(
+      type,
+      project = backend_project_perms(
+        context$connection,
+        context$project
+      ),
+      table = backend_table_perms(
+        context$connection,
+        context$project,
+        asset
+      ),
+      resource = backend_resource_perms(
+        context$connection,
+        context$project,
+        asset
+      )
+    )
+
+    assign(key, permissions, envir = context$cache)
+  }
+
+  get(key, envir = context$cache, inherits = FALSE)
+}
