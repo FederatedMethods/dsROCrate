@@ -157,12 +157,12 @@ safe_project.opal <- function(
   # Opal permissions ----
   # TODO(#42): derive project membership with `backend_project_members()` and
   # share it (and the assets) across the safe_*() functions.
-  perms <- backend_project_perms(x, project)
+  members <- project_context_members(context)
 
-  project_users <- perms |>
+  project_users <- members |>
     dplyr::filter(type == "user") |>
-    purrr::pmap_chr(\(subject, ...) subject) |>
-    stats::na.omit()
+    dplyr::pull(subject) |>
+    unique()
 
   # link existing Person entities ----
   people <- .get_entity(rocrate, type = "Person")

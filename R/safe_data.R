@@ -123,16 +123,18 @@ safe_data.opal <- function(
 
   project_id <- id_hash(project_id_suffix, project)
 
-  # extract assets for the given project
+  # extract assets from the shared project context
   all_assets <- list()
 
   # ---- tables ----
   if ("tables" %in% include) {
     tbl_assets <- project_context_assets(context, "tables")
-    if (!is.null(tbl_assets)) {
-      if (!is.null(tables)) {
-        tbl_assets <- dplyr::filter(tbl_assets, name %in% tables)
-      }
+
+    if (!is.null(tbl_assets) && !is.null(tables)) {
+      tbl_assets <- dplyr::filter(tbl_assets, name %in% tables)
+    }
+
+    if (!is.null(tbl_assets) && nrow(tbl_assets) > 0) {
       all_assets$tables <- tbl_assets
     }
   }
