@@ -207,3 +207,192 @@ test_that("project_context_assets() requires a valid type", {
 
   expect_error(project_context_assets(context, "users"), "should be one of")
 })
+
+# helper: mock the permission requests of a project and count them
+mock_permission_requests <- function(.env = parent.frame()) {
+  calls <- new.env(parent = emptyenv())
+  calls$exists <- 0L
+  calls$tables <- 0L
+  calls$resources <- 0L
+  calls$project_perms <- 0L
+  calls$table_perms <- 0L
+  calls$resource_perms <- 0L
+  perms <- function(subject, permission) {
+    data.frame(
+      subject = subject,
+      type = "user",
+      permission = permission,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  testthat::local_mocked_bindings(
+    project_exists = function(x, ...) {
+      calls$exists <- calls$exists + 1L
+      invisible(TRUE)
+    },
+    backend_tables = function(x, project, ...) {
+      calls$tables <- calls$tables + 1L
+      list(list(name = "T1"), list(name = "T2"))
+    },
+    backend_resources = function(x, project, ...) {
+      calls$resources <- calls$resources + 1L
+      list(list(name = "R1", parameters = ""))
+    },
+    backend_project_perms = function(x, project, ...) {
+      calls$project_perms <- calls$project_perms + 1L
+      perms("admin", "administrate")
+    },
+    backend_table_perms = function(x, project, table, ...) {
+      calls$table_perms <- calls$table_perms + 1L
+      perms(paste0("user_", table), "view")
+    },
+    backend_resource_perms = function(x, project, resource, ...) {
+      calls$resource_perms <- calls$resource_perms + 1L
+      perms(paste0("user_", resource), "view")
+    },
+    .env = .env
+  )
+
+  calls
+}
+
+test_that("project_context_permissions() requests each permission once", {
+  calls <- mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  project_context_permissions(context, "project")
+  project_context_permissions(context, "project")
+  first <- project_context_permissions(context, "table", "T1")
+  second <- project_context_permissions(context, "table", "T1")
+  project_context_permissions(context, "table", "T2")
+  project_context_permissions(context, "resource", "R1")
+  project_context_permissions(context, "resource", "R1")
+
+  expect_identical(first, second)
+  expect_equal(first$subject, "user_T1")
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 2L)
+  expect_equal(calls$resource_perms, 1L)
+})
+
+test_that("project_context_permissions() separates tables and resources", {
+  mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  # same name, different type of asset
+  table <- project_context_permissions(context, "table", "X")
+  resource <- project_context_permissions(context, "resource", "X")
+
+  expect_equal(table$subject, "user_X")
+  expect_equal(resource$subject, "user_X")
+  expect_equal(
+    sort(ls(context$cache)),
+    c("resource_permissions_X", "table_permissions_X")
+  )
+})
+
+test_that("project_context_permissions() needs the name of the asset", {
+  calls <- mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  expect_error(
+    project_context_permissions(context, "table"),
+    "`asset` name is required"
+  )
+  expect_error(
+    project_context_permissions(context, "resource", c("R1", "R2")),
+    "`asset` name is required"
+  )
+  expect_error(project_context_permissions(context, "users"), "should be one")
+  expect_equal(calls$table_perms + calls$resource_perms, 0L)
+})
+
+test_that("project_context_members() combines the permissions", {
+  mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  res <- project_context_members(context)
+
+  expect_equal(
+    res$subject,
+    c("admin", "user_T1", "user_T2", "user_R1")
+  )
+  expect_equal(res$via, c("project", "table", "table", "resource"))
+  expect_equal(res$asset, c(NA, "T1", "T2", "R1"))
+})
+
+test_that("project_context_members() requests everything once", {
+  calls <- mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  first <- project_context_members(context)
+  second <- project_context_members(context)
+
+  expect_identical(first, second)
+  expect_equal(calls$exists, 1L)
+  expect_equal(calls$tables, 1L)
+  expect_equal(calls$resources, 1L)
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 2L)
+  expect_equal(calls$resource_perms, 1L)
+})
+
+test_that("project_context_members() does not list the assets again", {
+  # projects without resources must not trigger another request: `NULL` means
+  # that the assets are unknown, not that there are none
+  calls <- new.env(parent = emptyenv())
+  calls$exists <- 0L
+  calls$resources <- 0L
+  local_mocked_bindings(
+    project_exists = function(x, ...) {
+      calls$exists <- calls$exists + 1L
+      invisible(TRUE)
+    },
+    backend_tables = function(x, project, ...) list(list(name = "T1")),
+    backend_resources = function(x, project, ...) {
+      calls$resources <- calls$resources + 1L
+      list()
+    },
+    backend_project_perms = function(x, project, ...) {
+      data.frame(subject = "admin", type = "user", permission = "administrate")
+    },
+    backend_table_perms = function(x, project, table, ...) {
+      data.frame(subject = "dsuser", type = "user", permission = "view")
+    }
+  )
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  res <- project_context_members(context)
+
+  expect_equal(res$subject, c("admin", "dsuser"))
+  expect_equal(calls$exists, 1L)
+  expect_equal(calls$resources, 1L)
+})
+
+test_that("project_context_members() only considers the selected assets", {
+  calls <- mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  res <- project_context_members(
+    context,
+    tables = c("T2", "unknown"),
+    resources = character(0)
+  )
+
+  expect_equal(res$subject, c("admin", "user_T2"))
+  expect_equal(calls$table_perms, 1L)
+  expect_equal(calls$resource_perms, 0L)
+})
+
+test_that("project_context_members() shares the permissions it requested", {
+  calls <- mock_permission_requests()
+  context <- new_project_context(fake_opal_con(), "P1")
+
+  project_context_members(context, tables = "T1")
+  # ... for a selection of the assets, and for the rest
+  project_context_members(context, tables = c("T1", "T2"))
+
+  expect_equal(calls$table_perms, 2L)
+  expect_equal(calls$project_perms, 1L)
+})

@@ -161,3 +161,116 @@ test_that("a crating session validates once and reuses the context flag", {
   expect_identical(calls$version, 1L)
   expect_identical(calls$permissions, 1L)
 })
+
+# helper: mock the requests made to get the members of a project
+mock_members_requests <- function(.env = parent.frame()) {
+  calls <- new.env(parent = emptyenv())
+  calls$exists <- 0L
+  calls$tables <- 0L
+  calls$resources <- 0L
+  calls$perms <- character()
+  perms <- function(subject) {
+    data.frame(
+      subject = subject,
+      type = "user",
+      permission = "view",
+      stringsAsFactors = FALSE
+    )
+  }
+
+  testthat::local_mocked_bindings(
+    project_exists = function(x, ...) {
+      calls$exists <- calls$exists + 1L
+      invisible(TRUE)
+    },
+    backend_tables = function(x, project, ...) {
+      calls$tables <- calls$tables + 1L
+      list(list(name = "T1"))
+    },
+    backend_resources = function(x, project, ...) {
+      calls$resources <- calls$resources + 1L
+      list(list(name = "R1", parameters = ""))
+    },
+    backend_project_perms = function(x, project, ...) {
+      calls$perms <- c(calls$perms, "project")
+      perms("admin")
+    },
+    backend_table_perms = function(x, project, table, ...) {
+      calls$perms <- c(calls$perms, paste0("table:", table))
+      perms("table_user")
+    },
+    backend_resource_perms = function(x, project, resource, ...) {
+      calls$perms <- c(calls$perms, paste0("resource:", resource))
+      perms("resource_user")
+    },
+    .env = .env
+  )
+
+  calls
+}
+
+test_that("backend_project_members() combines project and asset permissions", {
+  mock_members_requests()
+
+  res <- backend_project_members(fake_opal_con(), project = "P1")
+
+  expect_equal(res$subject, c("admin", "table_user", "resource_user"))
+  expect_equal(res$via, c("project", "table", "resource"))
+  expect_equal(res$asset, c(NA, "T1", "R1"))
+  expect_named(res, c("subject", "type", "permission", "via", "asset"))
+})
+
+test_that("backend_project_members() lists the assets if none are given", {
+  calls <- mock_members_requests()
+
+  backend_project_members(fake_opal_con(), project = "P1")
+
+  expect_equal(calls$tables, 1L)
+  expect_equal(calls$resources, 1L)
+  expect_equal(calls$perms, c("project", "table:T1", "resource:R1"))
+})
+
+test_that("backend_project_members() uses the given assets as they are", {
+  calls <- mock_members_requests()
+
+  # `character(0)` means no tables, it is not the same as `NULL` (all of them)
+  res <- backend_project_members(
+    fake_opal_con(),
+    project = "P1",
+    tables = character(0),
+    resources = "R2"
+  )
+
+  expect_equal(calls$tables, 0L)
+  expect_equal(calls$resources, 0L)
+  expect_equal(calls$exists, 0L)
+  expect_equal(calls$perms, c("project", "resource:R2"))
+  expect_equal(res$via, c("project", "resource"))
+})
+
+test_that("backend_project_members() can get the permissions from elsewhere", {
+  calls <- mock_members_requests()
+  requested <- list()
+
+  res <- backend_project_members(
+    fake_opal_con(),
+    project = "P1",
+    tables = "T1",
+    resources = character(0),
+    permissions = function(type, asset = NULL) {
+      requested[[length(requested) + 1]] <<- list(type = type, asset = asset)
+      data.frame(subject = "cached", type = "user", permission = "view")
+    }
+  )
+
+  expect_equal(res$subject, c("cached", "cached"))
+  expect_equal(
+    requested,
+    list(
+      list(type = "project", asset = NULL),
+      list(type = "table", asset = "T1")
+    )
+  )
+  # the backend is not requested
+  expect_length(calls$perms, 0)
+})

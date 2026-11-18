@@ -31,6 +31,9 @@ mock_project_backend <- function(.env = parent.frame()) {
       count("exists")
       invisible(TRUE)
     },
+    backend_users = function(x, ...) {
+      list(list(principal = "dsuser", groups = list()))
+    },
     backend_project = function(x, project, ...) {
       count("project")
       list(name = project, timestamps = timestamps)
@@ -194,4 +197,58 @@ test_that("a missing project is reported by every function", {
 
   expect_error(safe_project(con, project = "NOPE"), "project not found")
   expect_error(safe_data(con, project = "NOPE"), "project not found")
+})
+
+test_that("safe_project() and safe_data() share the permissions", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+
+  init(con, project = "CNSIM") |>
+    safe_project() |>
+    safe_data()
+
+  # requested by safe_project(), to get the members of the project
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 2L)
+  expect_equal(calls$resource_perms, 0L)
+})
+
+test_that("the permissions are not shared between new RO-Crates", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+
+  safe_project(con, project = "CNSIM")
+  safe_data(con, project = "CNSIM")
+
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 4L)
+})
+
+test_that("safe_project() only requests the permissions of audited tables", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+
+  init(con, project = "CNSIM", tables = "T1") |>
+    safe_project() |>
+    safe_data()
+
+  expect_equal(calls$tables, 1L)
+  # (the permissions of `T2` are not needed)
+  expect_equal(calls$table_perms, 1L)
+})
+
+test_that("users with permissions on a table are members of the project", {
+  # `dsuser` only has permissions on the tables, not on the project
+  mock_project_backend()
+  con <- fake_opal_con()
+
+  crate <- init(con, project = "CNSIM", user = "dsuser") |>
+    safe_people() |>
+    safe_project()
+
+  person <- .get_entity(crate, type = "Person")[[1]]
+  project <- .get_entity(crate, type = "Project")[[1]]
+
+  expect_equal(person$name, "dsuser")
+  expect_true(project[["@id"]] %in% unlist(person$memberOf))
 })

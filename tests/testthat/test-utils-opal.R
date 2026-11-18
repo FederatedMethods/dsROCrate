@@ -390,3 +390,57 @@ test_that("get_project_assets() errors for unknown projects if checked", {
     get_project_assets(fake_opal_con(), "P1", "tables", check = FALSE)
   )
 })
+
+test_that("get_asset_permissions() requests the permissions to the backend", {
+  n_table <- 0L
+  n_resource <- 0L
+  local_mocked_bindings(
+    backend_table_perms = function(x, project, table, ...) {
+      n_table <<- n_table + 1L
+      data.frame(subject = "dsuser", type = "user", permission = "view")
+    },
+    backend_resource_perms = function(x, project, resource, ...) {
+      n_resource <<- n_resource + 1L
+      data.frame(
+        subject = character(),
+        type = character(),
+        permission = character()
+      )
+    }
+  )
+  con <- fake_opal_con()
+
+  tbl <- get_asset_permissions(con, "P1", "table", "T1")
+  get_asset_permissions(con, "P1", "table", "T1")
+  res <- get_asset_permissions(con, "P1", "resource", "R1")
+
+  expect_equal(tbl$person, "dsuser")
+  expect_equal(tbl$permission, "view")
+  # no permissions
+  expect_null(res)
+  # not shared without a context
+  expect_equal(n_table, 2L)
+  expect_equal(n_resource, 1L)
+})
+
+test_that("get_asset_permissions() shares the permissions of a context", {
+  n_table <- 0L
+  local_mocked_bindings(
+    backend_table_perms = function(x, project, table, ...) {
+      n_table <<- n_table + 1L
+      data.frame(subject = "dsuser", type = "user", permission = "view")
+    }
+  )
+  con <- fake_opal_con()
+  context <- new_project_context(con, "P1")
+
+  first <- get_asset_permissions(con, "P1", "table", "T1", context)
+  second <- get_asset_permissions(con, "P1", "table", "T1", context)
+  # already requested by another function
+  project_context_permissions(context, "table", "T2")
+  get_asset_permissions(con, "P1", "table", "T2", context)
+
+  expect_identical(first, second)
+  expect_equal(first$person, "dsuser")
+  expect_equal(n_table, 2L)
+})
