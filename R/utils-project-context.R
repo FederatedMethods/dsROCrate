@@ -128,47 +128,16 @@ project_context_assets <- function(context, type = c("tables", "resources")) {
 }
 
 
-#' Get project members (once)
-#'
-#' Retrieves project membership from project-, table- and resource-level
-#' permissions. The result is cached and shared across safe_*() functions.
+#' Get the permissions of a project, or of one of its assets (once)
 #'
 #' @inheritParams project_context_exists
+#' @param type Type of permissions to extract: `project`, `table` or
+#'     `resource`.
+#' @param asset String with the name of the table or resource (required for
+#'     `type` `table` or `resource`).
 #'
-#' @returns Tibble with columns `subject`, `type`, `permission`, `via`
-#'   and `asset`.
-#' @keywords internal
-#' @noRd
-project_context_members <- function(context) {
-  if (!exists("members", envir = context$cache, inherits = FALSE)) {
-    # retrieve assets from the shared project context
-    tables <- project_context_assets(context, "tables")
-    resources <- project_context_assets(context, "resources")
-
-    # extract asset names
-    tables <- if (is.null(tables)) NULL else tables$name
-    resources <- if (is.null(resources)) NULL else resources$name
-
-    # retrieve membership across all permission levels
-    members <- backend_project_members(
-      context$connection,
-      project = context$project,
-      tables = tables,
-      resources = resources
-    )
-
-    # cache the result, including an empty tibble
-    assign("members", members, envir = context$cache)
-  }
-
-  get("members", envir = context$cache, inherits = FALSE)
-}
-
-
-#' @inheritParams project_context_exists
-#' @param type Type of permissions, `project`, `table` or `resource`.
-#' @param asset String with asset name (if `type` != "project").
-#'
+#' @returns Data frame with the permissions (`subject`, `type` and
+#'     `permission`).
 #' @keywords internal
 #' @noRd
 project_context_permissions <- function(
@@ -177,6 +146,10 @@ project_context_permissions <- function(
   asset = NULL
 ) {
   type <- match.arg(type)
+
+  if (type != "project" && (is.null(asset) || length(asset) != 1)) {
+    stop("A single `asset` name is required for `", type, "`!", call. = FALSE)
+  }
 
   key <- if (type == "project") {
     "project_permissions"
@@ -207,4 +180,37 @@ project_context_permissions <- function(
   }
 
   get(key, envir = context$cache, inherits = FALSE)
+}
+
+#' Get the users with access to a project
+#'
+#' The permissions are retrieved from the context, so they are requested once
+#' and shared with the other `safe_*()` functions.
+#'
+#' @inheritParams project_context_exists
+#' @param tables,resources Vector of strings with the names of the tables or
+#'     resources to consider (default: `NULL`, all of them).
+#'
+#' @returns Tibble with columns `subject`, `type`, `permission`, `via` and
+#'     `asset`: the permissions on the project and on the selected tables and
+#'     resources (see `backend_project_members()`).
+#' @keywords internal
+#' @noRd
+project_context_members <- function(context, tables = NULL, resources = NULL) {
+  # names of the assets to consider (`character(0)` if there are none)
+  asset_names <- function(type, selected) {
+    assets <- project_context_assets(context, type)
+    names <- if (is.null(assets)) character(0) else assets$name
+    if (is.null(selected)) names else intersect(names, selected)
+  }
+
+  backend_project_members(
+    context$connection,
+    project = context$project,
+    tables = asset_names("tables", tables),
+    resources = asset_names("resources", resources),
+    permissions = \(type, asset = NULL) {
+      project_context_permissions(context, type, asset)
+    }
+  )
 }
