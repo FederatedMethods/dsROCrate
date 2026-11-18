@@ -155,9 +155,9 @@ safe_project.opal <- function(
     rocrateR::add_entity(project_entity, overwrite = TRUE)
 
   # Opal permissions ----
-  # TODO(#42): derive project membership with `backend_project_members()` and
-  # share it (and the assets) across the safe_*() functions.
-  members <- project_context_members(context)
+  # project members: users with permissions on the project or on any of the
+  # (audited) tables and resources, requested once and shared with safe_data()
+  members <- project_context_members(context, tables, resources)
 
   project_users <- members |>
     dplyr::filter(type == "user") |>

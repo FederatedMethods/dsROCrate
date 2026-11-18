@@ -194,7 +194,8 @@ safe_data.opal <- function(
     x,
     project,
     assets_tbl,
-    id_lookup
+    id_lookup,
+    context
   )
 
   # add asset entities to the RO-Crate
