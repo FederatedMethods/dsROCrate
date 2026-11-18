@@ -58,11 +58,13 @@ backend_project_members.opal <- function(
   ...,
   project,
   tables = NULL,
-  resources = NULL
+  resources = NULL,
+  permissions = NULL
 ) {
   # local bindings
   permission <- subject <- type <- NULL
 
+  # `NULL` means all the assets of the project, an empty vector means none
   if (is.null(tables)) {
     tables <- get_project_assets(x, project, "tables")$name
   }
@@ -70,7 +72,20 @@ backend_project_members.opal <- function(
     resources <- get_project_assets(x, project, "resources")$name
   }
 
-  project_level <- backend_project_perms(x, project) |>
+  # by default, the permissions are requested to the backend, a function can be
+  # given to retrieve them in another way (e.g., from a cache)
+  if (is.null(permissions)) {
+    permissions <- function(type, asset = NULL) {
+      switch(
+        type,
+        project = backend_project_perms(x, project),
+        table = backend_table_perms(x, project, asset),
+        resource = backend_resource_perms(x, project, asset)
+      )
+    }
+  }
+
+  project_level <- permissions("project") |>
     dplyr::transmute(
       subject,
       type,
@@ -79,9 +94,9 @@ backend_project_members.opal <- function(
       asset = NA_character_
     )
 
-  asset_level <- function(assets, fn, via) {
+  asset_level <- function(assets, via) {
     purrr::map(assets, \(a) {
-      p <- fn(x, project, a)
+      p <- permissions(via, a)
       if (length(p$subject)) {
         tibble::tibble(
           subject = p$subject,
@@ -97,8 +112,8 @@ backend_project_members.opal <- function(
 
   project_level |>
     dplyr::bind_rows(
-      asset_level(tables, backend_table_perms, "table"),
-      asset_level(resources, backend_resource_perms, "resource")
+      asset_level(tables, "table"),
+      asset_level(resources, "resource")
     )
 }
 
