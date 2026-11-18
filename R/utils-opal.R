@@ -7,6 +7,8 @@
 #' @param project Project identifier.
 #' @param person User identifier.
 #' @param assets Vector of strings with asset identifiers.
+#' @param context Project context, to share the permissions with the other
+#'     `safe_*()` functions (default: `NULL`, requested to the backend).
 #'
 #' @return Updated RO-Crate.
 #'
@@ -16,7 +18,8 @@ add_asset_permissions_to_crate <- function(
   x,
   project,
   assets_tbl,
-  id_lookup
+  id_lookup,
+  context = NULL
 ) {
   # retrieve users (if any), safe_people.* should be executed first
   safe_people_tbl <- flatten_safe_people(rocrate)
@@ -28,7 +31,13 @@ add_asset_permissions_to_crate <- function(
     asset_type <- asset$asset_type
 
     # retrieve asset permissions
-    perms <- get_asset_permissions(x, project, asset_type, asset$name)
+    perms <- get_asset_permissions(
+      x,
+      project,
+      asset_type,
+      asset$name,
+      context
+    )
 
     if (is.null(perms)) {
       next
@@ -135,13 +144,24 @@ build_asset_entities <- function(assets_tbl, project_id, asset_id_suffix) {
 #'
 #' @param x Connection to DataSHIELD server (e.g., OBiBa's Opal server).
 #' @param project String with project name.
-#' @param asset_type String with type of asset, either `tables` or `resources`.
+#' @param asset_type String with type of asset, either `table` or `resource`.
+#' @param context Project context, to share the permissions with the other
+#'     `safe_*()` functions (default: `NULL`, requested to the backend).
 #' @param name String with asset name.
 #'
 #' @returns Tibble with project asset permissions
 #' @noRd
-get_asset_permissions <- function(x, project, asset_type, name) {
-  if (asset_type == "table") {
+get_asset_permissions <- function(
+  x,
+  project,
+  asset_type,
+  name,
+  context = NULL
+) {
+  if (!is.null(context)) {
+    # shared with the other safe_*() functions
+    perms <- project_context_permissions(context, asset_type, name)
+  } else if (asset_type == "table") {
     perms <- backend_table_perms(x, project, name)
   } else {
     perms <- backend_resource_perms(x, project, name)
