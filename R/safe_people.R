@@ -13,7 +13,8 @@
 #' @param set_author Boolean flag to indicate if the current user should be
 #'     set as the author of the RO-Crate.
 #' @param set_project Boolean flag to indicate if any `Project` entities found
-#'     in `x` should be linked to the Safe People entity.
+#'     in `x` should be linked to the Safe People entity, when the user is a
+#'     member of the project (see the details in [safe_project()]).
 #' @inheritParams init
 #'
 #' @returns Updated RO-Crate object with Safe People information.
@@ -156,9 +157,18 @@ safe_people.opal <- function(
   }
 
   # add membership information, if Safe Project was found and set_project = TRUE
+  context <- NULL
   if (length(safe_project_entity) && set_project) {
-    user_entity$memberOf <- safe_project_entity |>
-      lapply(\(x) list(`@id` = x[["@id"]]))
+    # the users with access to the project, as in `safe_project()`: the
+    # permissions are shared with the other safe_*() functions
+    context <- get_project_context(x, project, rocrate)
+    members <- project_context_members(context, tables, resources)
+    project_users <- unique(members$subject[members$type == "user"])
+
+    if (any(user_entity$name %in% project_users)) {
+      user_entity$memberOf <- safe_project_entity |>
+        lapply(\(x) list(`@id` = x[["@id"]]))
+    }
   }
 
   # add user to the RO-Crate
@@ -174,6 +184,12 @@ safe_people.opal <- function(
         value = list(`@id` = getElement(user_entity, "@id")),
         overwrite = TRUE
       )
+  }
+
+  # share the requests about the project with the other safe_*() functions
+  if (!is.null(context)) {
+    rocrate <- rocrate |>
+      set_project_context(context)
   }
 
   # attach input arguments as attributes and return RO-Crate

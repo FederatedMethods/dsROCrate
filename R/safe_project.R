@@ -10,6 +10,13 @@
 #' whether they are comfortable preparing data for the researcher to use for
 #' ethical purposes serving a public good.
 #'
+#' A user is a member of the project when they hold a direct user permission on
+#' the project, or on any of the audited tables or resources (all of them, if
+#' `tables` and `resources` are not given). Permissions granted through groups
+#' are not expanded. This definition is also used by [safe_people()], so the
+#' order in which both functions are called does not change who is linked to
+#' the project.
+#'
 #' @inheritParams safe_data
 #'
 #' @returns Updated RO-Crate object with Safe Project information.

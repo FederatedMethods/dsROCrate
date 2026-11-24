@@ -76,7 +76,8 @@ as separate arguments below.}
 set as the author of the RO-Crate.}
 
 \item{set_project}{Boolean flag to indicate if any \code{Project} entities found
-in \code{x} should be linked to the Safe People entity.}
+in \code{x} should be linked to the Safe People entity, when the user is a
+member of the project (see the details in \code{\link[=safe_project]{safe_project()}}).}
 
 \item{user_id_suffix}{String with ID suffix for the people/user
 entities in the RO-Crate (default: \code{"#person:"}).}

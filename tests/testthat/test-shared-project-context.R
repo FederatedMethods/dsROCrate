@@ -32,8 +32,22 @@ mock_project_backend <- function(.env = parent.frame()) {
       invisible(TRUE)
     },
     backend_users = function(x, ...) {
-      list(list(principal = "dsuser", groups = list()))
+      list(
+        list(principal = "administrator", groups = list("opal-administrator")),
+        # (Opal does not return `groups` for the users without groups)
+        list(principal = "dsuser"),
+        list(principal = "outsider")
+      )
     },
+    backend_sys_perms = function(x, ...) {
+      data.frame(
+        subject = "opal-administrator",
+        type = "group",
+        permission = "administrate",
+        stringsAsFactors = FALSE
+      )
+    },
+    backend_projects = function(x, ...) data.frame(name = "CNSIM"),
     backend_project = function(x, project, ...) {
       count("project")
       list(name = project, timestamps = timestamps)
@@ -251,4 +265,130 @@ test_that("users with permissions on a table are members of the project", {
 
   expect_equal(person$name, "dsuser")
   expect_true(project[["@id"]] %in% unlist(person$memberOf))
+})
+
+# is the (only) person of the RO-Crate linked to the project?
+person_is_member <- function(crate) {
+  person <- .get_entity(crate, type = "Person")[[1]]
+  project <- .get_entity(crate, type = "Project")[[1]]
+
+  project[["@id"]] %in% unlist(person$memberOf)
+}
+
+test_that("project membership does not depend on the order of the functions", {
+  mock_project_backend()
+  con <- fake_opal_con()
+
+  members <- function(user, order) {
+    crate <- init(con, project = "CNSIM", user = user)
+    if (order == "people_project") {
+      crate <- crate |> safe_people() |> safe_project()
+    } else {
+      crate <- crate |> safe_project() |> safe_people()
+    }
+    person_is_member(crate)
+  }
+
+  # `dsuser` has permissions on the tables, `outsider` has no permissions
+  expect_true(members("dsuser", "people_project"))
+  expect_true(members("dsuser", "project_people"))
+  expect_false(members("outsider", "people_project"))
+  expect_false(members("outsider", "project_people"))
+})
+
+test_that("safe_people() shares the requests made by safe_project()", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+
+  init(con, project = "CNSIM", user = "dsuser") |>
+    safe_project() |>
+    safe_people() |>
+    safe_data()
+
+  expect_equal(calls$exists, 1L)
+  expect_equal(calls$tables, 1L)
+  expect_equal(calls$resources, 1L)
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 2L)
+})
+
+test_that("safe_people() requests the permissions if nothing was shared", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+  crate <- init(con, project = "CNSIM", user = "dsuser") |> safe_project()
+  # the same RO-Crate, without the shared requests
+  crate <- reset_project_context(crate)
+  tables_before <- calls$tables
+
+  crate <- safe_people(crate)
+
+  expect_true(person_is_member(crate))
+  expect_equal(calls$tables, tables_before + 1L)
+})
+
+test_that("safe_people() shares the requests it makes with safe_data()", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+  crate <- init(con, project = "CNSIM", user = "dsuser") |>
+    safe_project() |>
+    reset_project_context()
+
+  # (requests the permissions again, there is nothing to share)
+  crate <- safe_people(crate)
+  safe_data(crate)
+
+  expect_equal(calls$tables, 2L)
+  expect_equal(calls$table_perms, 4L)
+})
+
+test_that("safe_people(set_project = FALSE) does not check the membership", {
+  calls <- mock_project_backend()
+  con <- fake_opal_con()
+  crate <- init(con, project = "CNSIM", user = "dsuser") |> safe_project()
+  crate <- reset_project_context(crate)
+  tables_before <- calls$tables
+  perms_before <- calls$table_perms
+
+  crate <- safe_people(crate, set_project = FALSE)
+
+  expect_false(person_is_member(crate))
+  expect_equal(calls$tables, tables_before)
+  expect_equal(calls$table_perms, perms_before)
+})
+
+test_that("audit() links the users with access to the project", {
+  calls <- mock_project_backend()
+  local_mocked_bindings(
+    safe_setting = function(x, ...) x,
+    safe_output = function(x, ...) x
+  )
+  con <- fake_opal_con()
+
+  crate <- suppressMessages(
+    audit(
+      con,
+      project = "CNSIM",
+      tables = "T1",
+      user = c("dsuser", "outsider")
+    )
+  )
+
+  people <- .get_entity(crate, type = "Person")
+  project_id <- .get_entity(crate, type = "Project")[[1]][["@id"]]
+  member <- vapply(
+    people,
+    \(p) project_id %in% unlist(p$memberOf),
+    logical(1)
+  )
+  names(member) <- vapply(people, \(p) p$name, character(1))
+
+  expect_equal(sort(names(member)), c("dsuser", "outsider"))
+  expect_true(member[["dsuser"]])
+  expect_false(member[["outsider"]])
+  # the requests are made once, for the audited table only
+  expect_equal(calls$exists, 1L)
+  expect_equal(calls$tables, 1L)
+  expect_equal(calls$resources, 1L)
+  expect_equal(calls$project_perms, 1L)
+  expect_equal(calls$table_perms, 1L)
 })

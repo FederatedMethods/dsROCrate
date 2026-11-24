@@ -162,7 +162,11 @@ crate_summary(crate)
 
 ### Safe Project
 
-Adds the `Project` entity and links it to its members.
+Adds the `Project` entity and links it to its members. A user is a member of the
+project when they hold a direct user permission on the project, or on any of the
+audited tables or resources; permissions granted through groups are not
+expanded. `safe_people()` uses the same definition, so the result does not depend
+on which of the two functions is called first.
 
 ```{r safe_project}
 crate <- crate |> safe_project()
