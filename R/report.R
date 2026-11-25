@@ -1,10 +1,19 @@
 #' Create an RO-Crate report
 #'
+#' Create an RO-Crate report that follows the Five Safes framework. This report
+#' includes a graphical overview of an audit crate (run [audit()] first).
+#'
 #' @param x This can be an RO-Crate ([rocrate][rocrateR::rocrate()] class) or a
 #'     string with the path to an RO-Crate.
 #' @inheritParams shared_params
 #' @returns RO-Crate report as markdown (.md) file and/or HTML.
 #' @export
+#'
+#' @source
+#' \itemize{
+#'  \item Research Data Scotland, 2025. "What is the Five Safes framework?".
+#'  <https://www.researchdata.scot/engage-and-learn/data-explainers/>
+#' }
 report <- function(x, ...) {
   UseMethod("report")
 }

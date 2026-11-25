@@ -7,6 +7,12 @@
 \alias{report.list}
 \alias{report.rocrate}
 \title{Create an RO-Crate report}
+\source{
+\itemize{
+\item Research Data Scotland, 2025. "What is the Five Safes framework?".
+\url{https://www.researchdata.scot/engage-and-learn/data-explainers/}
+}
+}
 \usage{
 report(x, ...)
 
@@ -83,5 +89,6 @@ in the RO-Crate to be printed in the report.}
 RO-Crate report as markdown (.md) file and/or HTML.
 }
 \description{
-Create an RO-Crate report
+Create an RO-Crate report that follows the Five Safes framework. This report
+includes a graphical overview of an audit crate (run \code{\link[=audit]{audit()}} first).
 }
