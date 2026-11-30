@@ -7,6 +7,12 @@
 \alias{report.list}
 \alias{report.rocrate}
 \title{Create an RO-Crate report}
+\source{
+\itemize{
+\item Research Data Scotland, 2025. "What is the Five Safes framework?".
+\url{https://www.researchdata.scot/engage-and-learn/data-explainers/}
+}
+}
 \usage{
 report(x, ...)
 
@@ -22,8 +28,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 
@@ -37,8 +41,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 
@@ -52,8 +54,6 @@ report(x, ...)
   overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
-  diag_width = NULL,
-  diag_height = NULL,
   max_line_length = 200
 )
 }
@@ -82,12 +82,6 @@ permissions in the report overview's diagram.}
 \item{diag_title}{String with title for the 'root' of the diagram (default:
 'DataSHIELD server').}
 
-\item{diag_width}{Numeric value with width (in inches) for the report
-overview's diagram (default: \code{NULL}, estimated based on number of nodes).}
-
-\item{diag_height}{Numeric value with height (in inches) for the report
-overview's diagram (default: \code{NULL}, estimated based on number of nodes).}
-
 \item{max_line_length}{Integer with the maximum number of characters per line
 in the RO-Crate to be printed in the report.}
 }
@@ -95,5 +89,6 @@ in the RO-Crate to be printed in the report.}
 RO-Crate report as markdown (.md) file and/or HTML.
 }
 \description{
-Create an RO-Crate report
+Create an RO-Crate report that follows the Five Safes framework. This report
+includes a graphical overview of an audit crate (run \code{\link[=audit]{audit()}} first).
 }
