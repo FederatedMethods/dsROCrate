@@ -1,4 +1,16 @@
-# dsROCrate (development version)
+# dsROCrate 0.3.0
+
+## Breaking changes
+
+* `safe_project()` and `safe_people()` now link a user to the project if they
+  have permissions on the project or on any of the audited tables and
+  resources, so audits of the same server can produce different RO-Crates than
+  in 0.2.4 (see Changes).
+* `report()` no longer has the `diag_width` and `diag_height` arguments.
+* `DSMolgenisArmadillo` moved from `Imports` to `Suggests`: install it
+  separately to use the Armadillo backend.
+* Safe Output: the `table` of each function call has a new shape, and the
+  `safe_*()` methods for a path to an RO-Crate have new defaults (see Changes).
 
 ## Bug fixes
 
@@ -22,6 +34,8 @@
   `server_1`, `server_2`, etc.
 * The error shown when the directory of the report does not exist now has the
   missing spaces in the suggested command.
+* The `as_tibble()` method for `safe_symbol` objects is now registered as an S3
+  method (it was defined but not exported, so it was not dispatched).
 
 ## Changes
 
@@ -32,6 +46,36 @@
 * `report()` for a list of RO-Crates returns the Safe Project table as
   `safe_project`, like it does for a single RO-Crate (`safe_project_tbl` is kept
   for now). The unused `diag_width` and `diag_height` arguments were removed.
+* `safe_project()` links a user to the project if they have permissions on the
+  project or on any of the audited tables and resources. Before, only the
+  permissions on the project were considered, so users with access to the tables
+  only (the usual setup for DataSHIELD users) were not linked to the project.
+* `safe_people()` uses the same definition of project member as `safe_project()`
+  when it finds a Project in the RO-Crate (`set_project = TRUE`). Before, it
+  linked the user to the project without checking their permissions, so who was
+  linked to the project depended on which of the two functions was called first.
+  The definition is documented in `?safe_project`.
+* `DSMolgenisArmadillo` moved from `Imports` to `Suggests`, so it is no longer
+  installed with the package. `armadillo_login()` and `safe_project()` for the
+  Armadillo backend now stop with a clear message if `DSMolgenisArmadillo` or
+  `MolgenisArmadillo` are not installed.
+* `safe_data()`, `safe_output()`, `safe_people()`, `safe_project()` and
+  `safe_setting()` for a path to an RO-Crate no longer read their defaults from
+  the attributes of the path: `profile` defaults to `"default"` and `connection`,
+  `path`, `project`, `resources`, `tables` and `user` to `NULL`.
+* Safe Output: the `table` of each function call now lists only the tables
+  referenced by the arguments of the call (one vector per call), instead of one
+  value per argument with `NA` for the arguments that are not tables.
+
+## Documentation
+
+* `report()` now has a description of what the report contains and a link to
+  the Five Safes framework.
+* The links to the Five Safes framework and data de-identification explainers
+  in the `safe_*()` functions now point to the Research Data Scotland data
+  explainers page.
+* `?safe_people` refers to `?safe_project` for the definition of project member.
+* The "Building crates" vignette describes how project members are defined.
 
 ## Internal Changes
 
@@ -40,12 +84,25 @@
   RO-Crate, instead of once per function. For `init() |> safe_project() |>
   safe_data()` this means 1 request to check the project (was 5) and 1 to list
   its tables and resources (was 2 each). The shared requests last as long as the
-  RO-Crate: run `init()` again to refresh them.
+  RO-Crate: run `init()` again to refresh them. The permissions on the project,
+  tables and resources are shared too: they are requested once and used by
+  `safe_project()`, to get the project members, and `safe_data()`, to create the
+  permission entities (the permissions of the audited tables used to be
+  requested by both).
 * Added `backend_can_audit()`, replacing `is_admin_con()` and `is_audit_con()`:
   checking that a connection can audit now takes 1 request instead of 4.
 * `validate_backend()` skips the checks when the RO-Crate was already validated
   for the same connection, so `audit()` and `init() |> safe_*()` validate once.
-* Added `backend_name()`, `set_crate_context()` and shared error helpers.
+* Added `backend_name()`, `backend_validated()`, `backend_project_members()`,
+  `get_crate_context()`, `set_crate_context()` and shared error helpers. The
+  connection and the Five Safes details are read and written through the crate
+  context helpers instead of directly through the RO-Crate attributes.
+* Removed the `extract_safe_data()`, `extract_safe_output()`,
+  `extract_safe_people()`, `extract_safe_project()` and
+  `extract_safe_setting()` methods for Opal connections (the methods for
+  RO-Crates are kept).
+* Code style clean-up (e.g., unnecessary `return()` calls, quotes, long lines)
+  and shorter names for some internal helpers.
 * `report()` for a list of RO-Crates reuses the code of the report for a single
   RO-Crate: the tables of each RO-Crate are extracted once (they used to be
   extracted by a full report of each RO-Crate, which also built a diagram and
