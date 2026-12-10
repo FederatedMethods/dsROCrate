@@ -123,6 +123,9 @@ report.list <- function(
 
   # the names of the list are used as the names of the servers
   server_names <- names(x)
+  if (is.null(server_names)) {
+    server_names <- rep("", times = length(x))
+  }
   server_names_missing <- !nchar(server_names)
   if (any(server_names_missing)) {
     names(x)[server_names_missing] <- paste0(
