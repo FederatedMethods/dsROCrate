@@ -180,6 +180,17 @@ test_that("report.rocrate prevents overwrite", {
   )
 })
 
+test_that("report.list fails when given an invalid RO-Crate", {
+  crates <- list(
+    site_a = mock_report_crate("P1", with_outputs = TRUE),
+    site_b = structure(list(), class = c("rocrate", "list"))
+  )
+
+  expect_error(
+    report(crates, render = FALSE, filepath = tempfile(fileext = ".md"))
+  )
+})
+
 test_that("report.list() reports on a list of RO-Crates", {
   local_mock_overview_diagram()
   crates <- list(

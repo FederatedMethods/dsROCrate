@@ -82,7 +82,13 @@ report.list <- function(
   max_line_length = 200
 ) {
   # validate that all the objects in the list, `x`, are valid RO-Crates
-  sapply(x, rocrateR::is_rocrate)
+  valid <- vapply(x, rocrateR::is_rocrate, logical(1), error = FALSE)
+  if (!all(valid)) {
+    stop(
+      "All elements of `x` must be valid RO-Crates.",
+      call. = FALSE
+    )
+  }
 
   # ensure the given file path is valid
   .validate_report_path(filepath, overwrite)
