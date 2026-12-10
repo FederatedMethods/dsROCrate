@@ -86,6 +86,10 @@ report.list <- function(
   if (!all(valid)) {
     stop(
       "All elements of `x` must be valid RO-Crates.",
+      "\nInvalid RO-Crate(s) found: ",
+      sum(!valid),
+      "\nPosition(s) of invalid RO-Crate(s): ",
+      paste0(which(!valid), collapse = " | "),
       call. = FALSE
     )
   }
