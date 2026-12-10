@@ -122,8 +122,13 @@ report.list <- function(
   .validate_report_path(filepath, overwrite)
 
   # the names of the list are used as the names of the servers
-  if (is.null(names(x))) {
-    names(x) <- paste0("server_", seq_along(x))
+  server_names <- names(x)
+  server_names_missing <- !nchar(server_names)
+  if (any(server_names_missing)) {
+    names(x)[server_names_missing] <- paste0(
+      "server_",
+      which(server_names_missing)
+    )
   }
 
   # extract the tables from each RO-Crate (and load their contents)
