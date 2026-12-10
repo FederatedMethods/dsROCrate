@@ -661,12 +661,12 @@
   # if not all these flags are `TRUE`, return error message
   if (!all(has_project_ents, has_data_ents, has_people_ents)) {
     stop(
-      paste0(
+      paste(
         "The given RO-Crate is missing the following:",
         ifelse(has_project_ents, "", " - Project entity (`@type = 'Project'`)"),
         ifelse(has_data_ents, "", " - Data entity (`@type = 'Dataset'`)"),
         ifelse(has_people_ents, "", " - People entity (`type = 'Person'`)"),
-        collapse = "\n"
+        sep = "\n"
       ),
       call. = FALSE
     )
