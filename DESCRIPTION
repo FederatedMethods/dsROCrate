@@ -1,6 +1,6 @@
 Package: dsROCrate
 Title: 'DataSHIELD' RO-Crate Governance Functions
-Version: 0.2.4
+Version: 0.3.0
 Authors@R: c(
     person(given = "Roberto",
            family = "Villegas-Diaz",
@@ -30,6 +30,7 @@ Suggests:
     dsBaseClient,
     DSI,
     DSOpal,
+    DSMolgenisArmadillo,
     fs,
     knitr,
     MolgenisArmadillo,
@@ -41,11 +42,10 @@ Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports: 
     digest,
-    dplyr,
-    DSMolgenisArmadillo,
+    dplyr (>= 1.1.0),
     jsonlite,
     opalr (>= 3.6.1),
-    purrr,
+    purrr (>= 1.0.0),
     RcppTOML,
     rmarkdown,
     rocrateR (>= 0.1.0),
@@ -57,6 +57,6 @@ Imports:
 Depends: 
     R (>= 4.1.0)
 VignetteBuilder: knitr
-URL: https://github.com/FederatedMethods/dsROCrate
+URL: https://github.com/FederatedMethods/dsROCrate, https://federatedmethods.github.io/dsROCrate/
 BugReports: https://github.com/FederatedMethods/dsROCrate/issues
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
