@@ -237,26 +237,15 @@
     } else {
       stop("The format `", doc_format, "` is not valid! Try 'html' or 'pdf'.")
     }
-  } else {
-    return(invisible(
-      list(
-        overview_diagram = overview_lst$diag_lst,
-        overview_data = tidy_overview_tbl,
-        safe_people = safe_people_tbl,
-        safe_project = safe_project_tbl,
-        safe_data = safe_data_tbl,
-        safe_data_permissions = safe_user_perm_tbl,
-        safe_setting = safe_setting_tbl,
-        safe_output = safe_output_tbl
-      )
-    ))
-  }
 
-  message("A report has been written to:\n ", filepath)
+    message("A report has been written to:\n ", filepath)
+  }
 
   # return list of data frames with Safe People, Projects, Data, etc.
   invisible(
     list(
+      overview_diagram = overview_lst$diag_lst,
+      overview_data = tidy_overview_tbl,
       safe_people = safe_people_tbl,
       safe_project = safe_project_tbl,
       safe_data = safe_data_tbl,
@@ -286,8 +275,8 @@
   ## init. markdown header (see https://rmarkdown.rstudio.com/lesson-9.html)
   paste0(
     "---\n",
-    paste0("title: ", title),
-    "\noutput:\n",
+    paste0("title: ", yaml::as.yaml(title)),
+    "output:\n",
     "  pdf_document:\n",
     "    df_print: kable\n",
     "    highlight: tango\n",
