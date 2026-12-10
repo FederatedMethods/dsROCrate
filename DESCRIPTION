@@ -42,10 +42,10 @@ Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports: 
     digest,
-    dplyr,
+    dplyr (>= 1.1.0),
     jsonlite,
     opalr (>= 3.6.1),
-    purrr,
+    purrr (>= 1.0.0),
     RcppTOML,
     rmarkdown,
     rocrateR (>= 0.1.0),
