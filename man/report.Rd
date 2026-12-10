@@ -86,7 +86,31 @@ permissions in the report overview's diagram.}
 in the RO-Crate to be printed in the report.}
 }
 \value{
-RO-Crate report as markdown (.md) file and/or HTML.
+This function generates/returns few components:
+\itemize{
+\item An RO-Crate report as a markdown (.md) file, stored in \code{filepath}.
+\item A rendered report, IF \code{render = TRUE}, also stored in \code{filepath}.
+Valid formats are:
+\itemize{
+\item \strong{HTML:} this is a self-contained webpage with all the report
+details. Set \code{doc_format} to either \code{"html"} or \code{"html_document"}.
+\item \strong{PDF:} this is a self-contained file with all the report
+details. Set \code{doc_format} to either \code{"pdf"} or \code{"pdf_document"}.
+}
+\item A list (return invisibly) containing the following elements:
+\itemize{
+\item \code{overview_diagram}: List with overview diagram, see
+\link[vtree:vtree]{vtree::vtree} for further details.
+\item \code{overview_data}: Data frame with 'tidy' version of the data used
+to create the diagram.
+\item \code{safe_people}: Data frame with safe people details.
+\item \code{safe_project}: Data frame with safe project details.
+\item \code{safe_data}: Data frame with safe data details.
+\item \code{safe_data_permissions}: Data frame with safe data permissions.
+\item \code{safe_setting}: Data frame with safe setting details.
+\item \code{safe_output}: Data frame with safe output details.
+}
+}
 }
 \description{
 Create an RO-Crate report that follows the Five Safes framework. This report

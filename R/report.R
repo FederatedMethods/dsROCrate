@@ -6,7 +6,31 @@
 #' @param x This can be an RO-Crate ([rocrate][rocrateR::rocrate()] class) or a
 #'     string with the path to an RO-Crate.
 #' @inheritParams shared_params
-#' @returns RO-Crate report as markdown (.md) file and/or HTML.
+#' @returns This function generates/returns few components:
+#'     \itemize{
+#'      \item An RO-Crate report as a markdown (.md) file, stored in `filepath`.
+#'      \item A rendered report, IF `render = TRUE`, also stored in `filepath`.
+#'        Valid formats are:
+#'        \itemize{
+#'          \item **HTML:** this is a self-contained webpage with all the report
+#'          details. Set `doc_format` to either `"html"` or `"html_document"`.
+#'          \item **PDF:** this is a self-contained file with all the report
+#'          details. Set `doc_format` to either `"pdf"` or `"pdf_document"`.
+#'        }
+#'      \item A list (return invisibly) containing the following elements:
+#'       \itemize{
+#'        \item `overview_diagram`: List with overview diagram, see
+#'        [vtree::vtree] for further details.
+#'        \item `overview_data`: Data frame with 'tidy' version of the data used
+#'        to create the diagram.
+#'        \item `safe_people`: Data frame with safe people details.
+#'        \item `safe_project`: Data frame with safe project details.
+#'        \item `safe_data`: Data frame with safe data details.
+#'        \item `safe_data_permissions`: Data frame with safe data permissions.
+#'        \item `safe_setting`: Data frame with safe setting details.
+#'        \item `safe_output`: Data frame with safe output details.
+#'       }
+#'     }
 #' @export
 #'
 #' @source
