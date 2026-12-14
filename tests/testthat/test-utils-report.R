@@ -196,3 +196,38 @@ test_that(".combine_report_tables() keeps servers without permissions", {
   # no access level for the server without permissions (and no `NA`)
   expect_equal(res$overview_tbl$permission, c("read", "read", "", ""))
 })
+
+test_that(".validate_report_path() rejects directories and invalid paths", {
+  dir <- withr::local_tempdir()
+
+  for (overwrite in c(FALSE, TRUE)) {
+    expect_error(.validate_report_path(dir, overwrite), "points to a directory")
+    expect_error(
+      .validate_report_path(paste0(dir, "/new/"), overwrite),
+      "points to a directory"
+    )
+  }
+  for (filepath in list(c("a.md", "b.md"), NA_character_, "", NULL)) {
+    expect_error(.validate_report_path(filepath, TRUE), "single file path")
+  }
+})
+
+test_that(".write_report() replaces files, but never directories", {
+  dir <- withr::local_tempdir()
+  filepath <- file.path(dir, "report.md")
+  writeLines("old", filepath)
+  .write_report("new", filepath)
+  expect_equal(readLines(filepath), "new")
+
+  victim <- file.path(dir, "victim")
+  dir.create(victim)
+  writeLines("keep", file.path(victim, "keep.txt"))
+  expect_error(
+    suppressWarnings(.write_report("new", victim)),
+    "could not be written"
+  )
+  expect_equal(readLines(file.path(victim, "keep.txt")), "keep")
+  # no temporary files are left behind
+  expect_setequal(list.files(dir, all.files = TRUE, no.. = TRUE),
+    c("report.md", "victim"))
+})

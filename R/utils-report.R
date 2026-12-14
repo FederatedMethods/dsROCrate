@@ -144,7 +144,6 @@
   filepath = tempfile(fileext = ".md"),
   render = TRUE,
   doc_format = "html",
-  overwrite = FALSE,
   include_user_perm = TRUE,
   diag_title = "DataSHIELD server",
   max_line_length = 200,
@@ -208,11 +207,7 @@
   }
 
   # write Markdown
-  ### delete previous version
-  if (overwrite) {
-    unlink(filepath, recursive = TRUE, force = TRUE)
-  }
-  writeLines(report_contents, filepath)
+  .write_report(report_contents, filepath)
 
   # render document
   if (render) {
@@ -827,6 +822,30 @@
     dplyr::distinct()
 }
 
+#' Write the Markdown report
+#'
+#' The report is written to a temporary file in the same directory and then
+#' renamed, so a previous version is only replaced once the new one is
+#' complete. Directories are never deleted.
+#'
+#' @inheritParams .validate_report_path
+#' @param report_contents Vector of strings with the report.
+#'
+#' @returns `filepath`, invisibly.
+#' @keywords internal
+#' @noRd
+.write_report <- function(report_contents, filepath) {
+  tmp_file <- tempfile(".report-", tmpdir = dirname(filepath), fileext = ".md")
+  on.exit(unlink(tmp_file))
+  writeLines(report_contents, tmp_file)
+
+  if (!file.rename(tmp_file, filepath)) {
+    stop("The report could not be written to: ", filepath, call. = FALSE)
+  }
+
+  invisible(filepath)
+}
+
 #' Validate the file path of a report
 #'
 #' @param filepath String with the path to the report (markdown) file.
@@ -837,6 +856,19 @@
 #' @keywords internal
 #' @noRd
 .validate_report_path <- function(filepath, overwrite) {
+  if (!is.character(filepath) || length(filepath) != 1 ||
+    is.na(filepath) || !nzchar(filepath)) {
+    stop("`filepath` must be a single file path.", call. = FALSE)
+  }
+
+  # a directory is never a valid report, even if `overwrite = TRUE`
+  if (dir.exists(filepath) || grepl("[/\\\\]$", filepath)) {
+    stop(
+      "The given file path points to a directory, not a file: ", filepath,
+      call. = FALSE
+    )
+  }
+
   # ensure the given file path exists
   if (!dir.exists(dirname(filepath))) {
     stop(
