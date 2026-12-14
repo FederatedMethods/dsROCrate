@@ -856,15 +856,20 @@
 #' @keywords internal
 #' @noRd
 .validate_report_path <- function(filepath, overwrite) {
-  if (!is.character(filepath) || length(filepath) != 1 ||
-    is.na(filepath) || !nzchar(filepath)) {
+  if (
+    !is.character(filepath) ||
+      length(filepath) != 1 ||
+      is.na(filepath) ||
+      !nzchar(filepath)
+  ) {
     stop("`filepath` must be a single file path.", call. = FALSE)
   }
 
   # a directory is never a valid report, even if `overwrite = TRUE`
   if (dir.exists(filepath) || grepl("[/\\\\]$", filepath)) {
     stop(
-      "The given file path points to a directory, not a file: ", filepath,
+      "The given file path points to a directory, not a file: ",
+      filepath,
       call. = FALSE
     )
   }

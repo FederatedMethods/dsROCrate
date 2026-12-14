@@ -77,15 +77,24 @@ load_content <- function(
 .resolve_crate_file <- function(roc_path, id, max_file_size) {
   skip <- function(reason) {
     warning(
-      "The file `", id, "` was not loaded: ", reason, ".",
+      "The file `",
+      id,
+      "` was not loaded: ",
+      reason,
+      ".",
       call. = FALSE
     )
     NULL
   }
 
   # web resources (e.g., `https://`) are not local files
-  if (!is.character(id) || length(id) != 1 || is.na(id) || !nzchar(id) ||
-    grepl("^[A-Za-z][A-Za-z0-9+.-]+://", id)) {
+  if (
+    !is.character(id) ||
+      length(id) != 1 ||
+      is.na(id) ||
+      !nzchar(id) ||
+      grepl("^[A-Za-z][A-Za-z0-9+.-]+://", id)
+  ) {
     return(NULL)
   }
   if (grepl("^([/\\\\~]|[A-Za-z]:)", id)) {

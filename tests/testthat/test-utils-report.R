@@ -228,6 +228,8 @@ test_that(".write_report() replaces files, but never directories", {
   )
   expect_equal(readLines(file.path(victim, "keep.txt")), "keep")
   # no temporary files are left behind
-  expect_setequal(list.files(dir, all.files = TRUE, no.. = TRUE),
-    c("report.md", "victim"))
+  expect_setequal(
+    list.files(dir, all.files = TRUE, no.. = TRUE),
+    c("report.md", "victim")
+  )
 })
