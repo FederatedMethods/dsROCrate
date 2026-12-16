@@ -233,3 +233,38 @@ test_that(".write_report() replaces files, but never directories", {
     c("report.md", "victim")
   )
 })
+
+test_that(".escape_md() escapes markup and keeps other values", {
+  expect_equal(.escape_md("<b>&"), "&#60;b&#62;&#38;")
+  expect_equal(.escape_md("a\nb"), "a b")
+  expect_equal(.escape_md(list(c("x", "y"), "[z]")), c("x, y", "&#91;z&#93;"))
+  expect_equal(.escape_md(1:2), 1:2)
+})
+
+test_that("escaped values are shown as text, not interpreted", {
+  skip_if_not(rmarkdown::pandoc_available())
+  dir <- withr::local_tempdir()
+  secret <- file.path(dir, "secret.txt")
+  writeLines("LOCALSECRET", secret)
+  values <- c(
+    sprintf('<img src="%s">', secret),
+    sprintf("![x](%s)", secret),
+    sprintf("\\input{%s}", secret),
+    sprintf("`\\input{%s}`{=latex}", secret),
+    "x\n\n<script>alert(1)</script>"
+  )
+  input <- file.path(dir, "in.md")
+  writeLines(.kable_escaped(data.frame(name = values)), input)
+
+  convert <- function(to) {
+    output <- file.path(dir, paste0("out.", to))
+    rmarkdown::pandoc_convert(input, to = to, output = output)
+    paste(readLines(output), collapse = "\n")
+  }
+  html <- convert("html")
+  expect_false(grepl("<img|<script", html))
+  expect_match(html, "&lt;img\\s+src")
+  latex <- convert("latex")
+  expect_false(grepl("\\input{", latex, fixed = TRUE))
+  expect_false(grepl("\\includegraphics", latex, fixed = TRUE))
+})

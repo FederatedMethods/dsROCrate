@@ -12,7 +12,7 @@
 
   # if `varname` is NULL or not a column in `df`, render all the data
   if (is.null(varname) || !(varname %in% colnames(df))) {
-    return(knitr::kable(df))
+    return(.kable_escaped(df))
   }
 
   # extract unique values for `varname` in `df`
@@ -21,14 +21,14 @@
   # render data frame based on groups
   sapply(unique_vals, function(v) {
     c(
-      paste0("\n#### '", v, "' ", varname, "\n"),
+      paste0("\n#### '", .escape_md(v), "' ", varname, "\n"),
       df |>
         dplyr::rename(temp = !!varname) |>
         dplyr::filter(temp == v) |>
         dplyr::select(-temp) |>
         # drop out empty columns, equivalent to `janitor::remove_empty`
         Filter(f = function(x) any(!is.na(x))) |>
-        knitr::kable()
+        .kable_escaped()
     ) |>
       paste0(collapse = "\n")
   })
@@ -129,6 +129,52 @@
   )
 }
 
+#' Escape text to be written to the Markdown report
+#'
+#' Values taken from an RO-Crate are untrusted: raw HTML, LaTeX or Markdown
+#' (e.g., images pointing to local files, which are embedded in self-contained
+#' reports) must be shown as text. Characters that can start any of these are
+#' replaced by numeric character references and line breaks by spaces.
+#'
+#' @param x Vector (or list) of values.
+#'
+#' @returns Character vector, if `x` is a character, factor or list; otherwise,
+#'     `x` unchanged.
+#' @keywords internal
+#' @noRd
+.escape_md <- function(x) {
+  if (is.list(x)) {
+    x <- vapply(x, paste, character(1), collapse = ", ")
+  }
+  if (!is.character(x) && !is.factor(x)) {
+    return(x)
+  }
+
+  x <- gsub("[\r\n]+", " ", as.character(x))
+  # `&` must be replaced first, as it is part of every reference
+  chars <- c(
+    "&",
+    "<",
+    ">",
+    "\\",
+    "`",
+    "[",
+    "]",
+    "{",
+    "}",
+    "$",
+    "*",
+    "^",
+    "~",
+    "|"
+  )
+  for (char in chars) {
+    x <- gsub(char, sprintf("&#%d;", utf8ToInt(char)), x, fixed = TRUE)
+  }
+
+  x
+}
+
 #' Helper to generate report
 #' @noRd
 .generate_report <- function(
@@ -166,7 +212,7 @@
     .markdown_report_header(title, overview_tbl, overview_lst$diag_path),
     tidy_overview_tbl |>
       dplyr::distinct() |>
-      knitr::kable() |>
+      .kable_escaped() |>
       paste0(collapse = "\n")
   )
 
@@ -191,10 +237,11 @@
     # a single RO-Crate (without name) is not labelled as a server
     section_txt <- "## RO-Crate"
     if (!is.null(names(rocrates))) {
+      server <- .escape_md(names(rocrates)[i])
       section_txt <- ifelse(
         i == 1,
-        paste0("## RO-Crates\n### '", names(rocrates)[i], "' server"),
-        paste0("### '", names(rocrates)[i], "' server")
+        paste0("## RO-Crates\n### '", server, "' server"),
+        paste0("### '", server, "' server")
       )
     }
 
@@ -249,6 +296,19 @@
       safe_output = safe_output_tbl
     )
   )
+}
+
+#' Render a data frame as a Markdown table, escaping its values and names
+#'
+#' @param df Data frame.
+#'
+#' @returns Table rendered with `kable`.
+#' @keywords internal
+#' @noRd
+.kable_escaped <- function(df) {
+  df[] <- lapply(df, .escape_md)
+  colnames(df) <- .escape_md(colnames(df))
+  knitr::kable(df)
 }
 
 #' Generate Markdown report's header
