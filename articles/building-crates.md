@@ -211,7 +211,7 @@ crate <- crate |>
     logs_from = Sys.time() - 24 * 60^2,
     logs_to = Sys.time()
   )
-#>  Found 500 records... Found 1000 records... Found 1142 records... Imported 1142 records. Simplifying...
+#>  Found 500 records... Found 1000 records... Found 1500 records... Found 1555 records... Imported 1555 records. Simplifying...
 #> Warning: A `path` wasn't provided! The logs will be included in the RO-Crate
 #> object, under the `content` tag!
 
@@ -252,7 +252,7 @@ dir.create(tmp_path_bag, showWarnings = FALSE)
 path_to_rocrate_bag <- crate |>
   rocrateR::bag_rocrate(path = tmp_path_bag, overwrite = TRUE)
 #> RO-Crate successfully 'bagged'!
-#> For details, see: /tmp/RtmpT8arqz/dsROCrate-building-crates/rocrate-79b7f591c3b89ba6a7f206416bc01dd8.zip
+#> For details, see: /tmp/RtmpIrNLs9/dsROCrate-building-crates/rocrate-865249fcd9172a6eec1f04e66edde032.zip
 ```
 
 and its contents explored with:
@@ -265,12 +265,12 @@ path_to_rocrate_bag |>
     quiet = TRUE
   ) |>
   fs::dir_tree()
-#> /tmp/RtmpT8arqz/dsROCrate-building-crates/ROC
+#> /tmp/RtmpIrNLs9/dsROCrate-building-crates/ROC
 #> ├── bag-info.txt
 #> ├── bagit.txt
 #> ├── data
-#> │   ├── 20261216T134143-dslogs-dsuser.log
-#> │   ├── 20261216T134145-dslogs-dsuser_mappings.csv
+#> │   ├── 20261216T142603-dslogs-dsuser.log
+#> │   ├── 20261216T142607-dslogs-dsuser_mappings.csv
 #> │   └── ro-crate-metadata.json
 #> ├── manifest-sha512.txt
 #> └── tagmanifest-sha512.txt
