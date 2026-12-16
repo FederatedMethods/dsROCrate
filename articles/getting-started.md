@@ -74,7 +74,7 @@ TABLES <- "CNSIM1"
 USER <- "dsuser"
 
 crate <- audit(con, project = PROJECT, tables = TABLES, user = USER)
-#>  Found 500 records... Found 751 records... Imported 751 records. Simplifying...
+#>  Found 500 records... Found 1000 records... Found 1179 records... Imported 1179 records. Simplifying...
 
 print(crate)
 #> {
@@ -104,10 +104,10 @@ print(crate)
 #>       },
 #>       "hasPart": [
 #>         {
-#>           "@id": "20261216T133704-dslogs-dsuser.log"
+#>           "@id": "20261216T134203-dslogs-dsuser.log"
 #>         },
 #>         {
-#>           "@id": "20261216T133706-dslogs-dsuser_mappings.csv"
+#>           "@id": "20261216T134205-dslogs-dsuser_mappings.csv"
 #>         }
 #>       ]
 #>     },
@@ -519,6 +519,191 @@ knitr::kable(report_parts$overview_data)
 | CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:36:58Z |
 | CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:01Z |
 | CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:02Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:08Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:09Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:11Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:11Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:12Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:12Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:13Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:13Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:14Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:16Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:17Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:17Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:17Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:18Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:21Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:22Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:23Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:23Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:23Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:24Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:24Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:24Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:25Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:25Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:25Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:25Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:26Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:26Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:27Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:27Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:27Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:28Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:28Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:28Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:29Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:41Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:41Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:37:46Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:37:46Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:37:48Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:37:48Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:37:48Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:37:49Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:37:49Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:38:13Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:38:14Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:38:15Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:38:16Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:38:16Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:38:16Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:38:17Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:38:36Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:38:36Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:38:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:38:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:38:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:38:39Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:38:39Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:38:47Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:38:48Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:38:55Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:38:56Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:38:58Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:38:58Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:38:58Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:38:59Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:00Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:20Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:21Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:39:22Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:39:23Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:39:23Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:39:23Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:23Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:24Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:24Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:25Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:26Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:39:27Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:39:28Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:39:28Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:28Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:39:29Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:29Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:29Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:35Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:36Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:39:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:39:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:39:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:39:39Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:40Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:48Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:49Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:39:50Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:39:51Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:39:51Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:39:51Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:39:51Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:39:52Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:52Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:39:53Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:39:53Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:39:53Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:39:54Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:39:54Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:40:16Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:40:16Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:40:21Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:40:22Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:40:22Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:40:23Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:40:23Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:40:24Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:40:24Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:40:24Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:40:24Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:40:25Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:40:25Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:40:25Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:40:26Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:40:26Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:40:52Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:40:53Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:00Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:00Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:02Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:03Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:04Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:04Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:05Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:05Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:05Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:05Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:06Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:10Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:10Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:12Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:13Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:13Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:13Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:14Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:14Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:15Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:33Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:34Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:35Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:35Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:36Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:36Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:36Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:36Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:37Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:37Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:37Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:37Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:37Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:38Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:39Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:39Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:39Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:39Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:40Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:40Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:40Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:40Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:41Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:41Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:45Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:46Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:46Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:47Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:48Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:49Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:49Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:49Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:49Z |
+| CNSIM | CNSIM1 | read | dsuser |  | 2026-12-16T13:41:52Z |
+| CNSIM | CNSIM1 | read | dsuser | DSI::datashield.assign.table | 2026-12-16T13:41:53Z |
+| CNSIM | CNSIM1 | read | dsuser | base::exists | 2026-12-16T13:41:55Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::classDS | 2026-12-16T13:41:56Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::isValidDS | 2026-12-16T13:41:56Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::dimDS | 2026-12-16T13:41:56Z |
+| CNSIM | CNSIM1 | read | dsuser | dsBase::colnamesDS | 2026-12-16T13:41:57Z |
 
 To render the full report as an HTML document, run:
 

@@ -16,7 +16,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/FederatedMethods/dsROCrate/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/FederatedMethods/dsROCrate/blob/v0.3.0/inst/CITATION)
 
 Villegas-Diaz R, Wilson B, Butters O, Wheater S (????). *dsROCrate:
 'DataSHIELD' RO-Crate Governance Functions*. R package version 0.3.0,
